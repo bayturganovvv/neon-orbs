@@ -1,5 +1,5 @@
 /* Neon Orbs — Mustaqil Oflayn Service Worker */
-const CACHE = 'orbs-pwa-v1';
+const CACHE = 'orbs-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

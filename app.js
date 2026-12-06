@@ -313,10 +313,15 @@ const bokehSprites = [190, 320].map((hue) => {
 const bokeh = []; for (let i = 0; i < 10; i++) bokeh.push({ x: Math.random(), y: Math.random(), r: rnd(24, 64), s: rnd(0.01, 0.03), si: i % 2, p: Math.random() * TAU });
 function drawBg(now) {
   ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.max(W, H) * 0.8);
+  g.addColorStop(0, 'hsla(' + (250 + Math.sin(now / 6000) * 25) + ',60%,16%,1)'); g.addColorStop(1, '#05060f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const b of bokeh) {
     const x = (b.x + Math.sin(now / 9000 + b.p) * 0.05) * W, y = ((b.y - now * 0.00001 * b.s * 100) % 1 + 1) % 1 * H;
     ctx.drawImage(bokehSprites[b.si], x - b.r, y - b.r, b.r * 2, b.r * 2);
   }
+  ctx.restore();
 }
 function drawJar() {
   const { x, y, w, h, b } = jar, rr = 26;
@@ -327,9 +332,9 @@ function drawJar() {
   ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,46,147,' + (0.16 + danger * (0.5 + 0.3 * Math.sin(timeNow * 14))) + ')';
   ctx.beginPath(); ctx.moveTo(x + 4, dy); ctx.lineTo(x + w - 4, dy); ctx.stroke(); ctx.setLineDash([]);
   const lg = ctx.createLinearGradient(x, y, x + w, b); lg.addColorStop(0, '#19F2FF'); lg.addColorStop(1, '#FF2E93');
-  ctx.strokeStyle = lg; ctx.lineWidth = 3.5;
+  ctx.strokeStyle = lg; ctx.lineWidth = 3.5; ctx.shadowColor = '#19F2FF'; ctx.shadowBlur = 16;
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, b - rr); ctx.quadraticCurveTo(x, b, x + rr, b); ctx.lineTo(x + w - rr, b); ctx.quadraticCurveTo(x + w, b, x + w, b - rr); ctx.lineTo(x + w, y); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + 10, y + 14); ctx.lineTo(x + 10, b - 40); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + 10, y + 14); ctx.lineTo(x + 10, b - 40); ctx.stroke();
   ctx.restore();
 }
 function sprite(tier, cx, cy, d, alpha) {
@@ -338,8 +343,8 @@ function sprite(tier, cx, cy, d, alpha) {
 }
 function drawHud() {
   const cx = W / 2;
-  ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-  ctx.font = '900 38px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(String(score), cx, 50);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#19F2FF'; ctx.shadowBlur = 18;
+  ctx.font = '900 38px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(String(score), cx, 50); ctx.shadowBlur = 0;
   ctx.font = '700 13px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#8E92B8'; ctx.fillText(t('best') + ' ' + Math.max(best, score), cx, 70);
   ctx.textAlign = 'left'; ctx.fillText(t('next'), 18, 30); sprite(nextT, 38, 56, rad(nextT) > 36 ? 36 : rad(nextT) * 2);
   const n = NT, gap = Math.min(30, (W - 30) / n), r = Math.min(11, gap * 0.42), y = 98, x0 = cx - gap * (n - 1) / 2;
